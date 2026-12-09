@@ -24,7 +24,13 @@
             <h2 style="width: 25%; display:inline-block;">OUR EARTH</h2> 
             <div style="display: inline; float: right;">
                 <h2 style="text-align: right;">UPLOAD <span style="color:brown">IMAGE</span> <span style="color: blue">TEXT</span></h2>
-                <div>
+                <div class="mobile">
+                    <input type="file" id="fileInput" accept="image/*" multiple><br>
+                    <input type="password" id="pass" placeholder="password">
+                    <button id="uploadBtn">Upload</button>
+                    <p id="status"></p>
+                </div>
+                <div class="desktop">
                     <input type="file" id="fileInput" accept="image/*" multiple>
                     <input type="password" id="pass" placeholder="password">
                     <button id="uploadBtn">Upload</button>
@@ -42,6 +48,23 @@
 
             const statusEl = document.getElementById("status");
             const galleryEl = document.getElementById("gallery");
+
+            async function compress(file, maxSide = 2000, quality = 0.82) {
+                // Leave animated GIFs alone, since a canvas would flatten them to one frame
+                if (file.type === "image/gif") return file;
+
+                const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+                const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+                const canvas = new OffscreenCanvas(
+                    Math.round(bitmap.width * scale),
+                    Math.round(bitmap.height * scale)
+                );
+                canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+                const blob = await canvas.convertToBlob({ type: "image/webp", quality });
+
+                // Keep the original if compressing somehow made it bigger
+                return blob.size < file.size ? blob : file;
+            }
 
             async function loadGallery() {
                 try {
@@ -90,7 +113,8 @@
 
                 const formData = new FormData();
                 for (const file of files) {
-                    formData.append("file", file);
+                    const small = await compress(file);
+                    formData.append("file", small, "image");
                 }
                 formData.append("password", pass);
 
