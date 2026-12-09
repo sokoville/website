@@ -10,22 +10,30 @@
     <body>
         <div id="page_container">
             <h2 id="title">OUR EARTH</h2> 
-            <!--<div id="mobile-banner">Responsive update.</div>-->
+            <div id="mobile-banner">Responsive update.</div>
             <div id="upload">
-                <h2>UPLOAD <span style="color:brown">IMAGE</span> <span style="color: blue">TEXT</span></h2>
-                <input type="file" id="fileInput" accept="image/*" multiple><br class="mobile">
+                <h2>UPLOAD
+                    <button type="button" class="upload_mode_button active" id="modeImage" aria-pressed="true">IMAGE</button> 
+                    <button type="button" class="upload_mode_button" id="modeText" aria-pressed="false">TEXT</button> 
+                </h2>
+                <div id="textPane" hidden>
+                    <textarea id="textInput" rows="3" placeholder="write something..."></textarea>
+                </div>
+                <span id="imagePane">
+                        <input type="file" id="fileInput" accept="image/*" multiple>
+                 </span>
                 <input type="password" id="pass" placeholder="password">
                 <button id="uploadBtn">Upload</button>
                 <p id="status"></p>
             </div>
-            <!--<div id="desktop-banner">Responsive update.</div>-->
+            <div id="desktop-banner">Responsive update.</div>
             <main>
                 <div id="gallery">Loading...</div>
             </main>
         </div>
 
         <script>
-            // Change this if you name the Worker something other than "gallery-upload".
+           // Change this if you name the Worker something other than "gallery-upload".
             const workerUrl = "https://earthupload.matthewbogen06.workers.dev/";
  
             const statusEl = document.getElementById("status");
@@ -55,44 +63,138 @@
                 return blob.type === "image/webp" && blob.size < file.size ? blob : file;
             }
  
+            const MAX_TEXT_BYTES = 1400;   // keep in sync with the Worker
+ 
+            // IMAGE / TEXT buttons: choose which kind of post the form creates.
+            // Only the visible kind is sent; the other keeps its draft until you switch back.
+            let mode = "image";
+            const panes = { image: document.getElementById("imagePane"), text: document.getElementById("textPane") };
+            const modeButtons = { image: document.getElementById("modeImage"), text: document.getElementById("modeText") };
+ 
+            function setMode(next) {
+                mode = next;
+                for (const m of ["image", "text"]) {
+                    panes[m].hidden = m !== next;
+                    modeButtons[m].classList.toggle("active", m === next);
+                    modeButtons[m].setAttribute("aria-pressed", m === next);
+                }
+            }
+            modeButtons.image.addEventListener("click", () => setMode("image"));
+            modeButtons.text.addEventListener("click", () => {
+                setMode("text");
+                document.getElementById("textInput").focus();
+            });
+ 
+            function imageTile(url) {
+                const link = document.createElement("a");
+                link.href = url;
+                link.target = "_blank";
+                link.rel = "noopener";
+ 
+                const img = document.createElement("img");
+                img.src = url;
+                img.alt = "";
+                img.loading = "lazy";
+ 
+                link.appendChild(img);
+                return link;
+            }
+ 
+            function textCard(text) {
+                const card = document.createElement("div");
+                card.className = "text_card";
+ 
+                const body = document.createElement("div");
+                body.className = "text_body";
+                body.textContent = text;   // textContent, never innerHTML: text can't inject markup
+                card.appendChild(body);
+ 
+                const toggle = () => {
+                    if (!card.classList.contains("clipped")) return;
+                    const open = card.classList.toggle("open");
+                    card.setAttribute("aria-expanded", open);
+                };
+                card.addEventListener("click", toggle);
+                card.addEventListener("keydown", (e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        toggle();
+                    }
+                });
+                return card;
+            }
+ 
+            // Mark cards whose text doesn't fit, so only those fade out and expand.
+            function markClipped() {
+                for (const card of galleryEl.querySelectorAll(".text_card:not(.open)")) {
+                    const body = card.querySelector(".text_body");
+                    const clipped = body.scrollHeight > body.clientHeight + 1;
+                    card.classList.toggle("clipped", clipped);
+                    if (clipped) {
+                        card.tabIndex = 0;
+                        card.setAttribute("role", "button");
+                        card.setAttribute("aria-expanded", "false");
+                        card.title = "Click to expand";
+                    } else {
+                        card.removeAttribute("tabindex");
+                        card.removeAttribute("role");
+                        card.removeAttribute("aria-expanded");
+                        card.removeAttribute("title");
+                    }
+                }
+            }
+ 
+            let resizeTimer;
+            window.addEventListener("resize", () => {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(markClipped, 150);
+            });
+ 
             async function loadGallery() {
                 try {
                     const res = await fetch(workerUrl + "images.json", { cache: "no-store" });
-                    const urls = await res.json();
+                    const entries = await res.json();
  
                     galleryEl.replaceChildren();
-                    if (!urls.length) {
-                        galleryEl.textContent = "No pictures yet.";
+                    if (!entries.length) {
+                        galleryEl.textContent = "Nothing here yet.";
                         return;
                     }
  
                     // The manifest is oldest -> newest; show newest first.
-                    for (const url of urls.slice().reverse()) {
-                        const link = document.createElement("a");
-                        link.href = url;
-                        link.target = "_blank";
-                        link.rel = "noopener";
- 
-                        const img = document.createElement("img");
-                        img.src = url;
-                        img.alt = "";
-                        img.loading = "lazy";
- 
-                        link.appendChild(img);
-                        galleryEl.appendChild(link);
+                    for (const entry of entries.slice().reverse()) {
+                        // Older manifests were plain lists of image URLs
+                        if (typeof entry === "string") {
+                            galleryEl.appendChild(imageTile(entry));
+                        } else if (entry.type === "text") {
+                            galleryEl.appendChild(textCard(entry.text));
+                        } else if (entry.type === "image") {
+                            galleryEl.appendChild(imageTile(entry.url));
+                        }
                     }
+                    markClipped();
                 } catch (err) {
-                    galleryEl.textContent = "Could not load pictures.";
+                    galleryEl.textContent = "Could not load the gallery.";
                 }
             }
  
             document.getElementById("uploadBtn").addEventListener("click", async () => {
                 const fileInput = document.getElementById("fileInput");
-                const files = fileInput.files;
+                const textInput = document.getElementById("textInput");
+                const files = mode === "image" ? fileInput.files : [];
+                const text = mode === "text" ? textInput.value.trim() : "";
                 const pass = document.getElementById("pass").value;
  
-                if (!files.length) {
+                if (mode === "image" && !files.length) {
                     alert("Choose a file");
+                    return;
+                }
+                if (mode === "text" && !text) {
+                    alert("Write some text");
+                    return;
+                }
+                if (text && new TextEncoder().encode(text).length > MAX_TEXT_BYTES) {
+                    alert("That text is too long (limit is about " + MAX_TEXT_BYTES + " characters)");
                     return;
                 }
                 if (!pass) {
@@ -102,6 +204,7 @@
  
                 try {
                     const formData = new FormData();
+                    if (text) formData.append("text", text);
                     let n = 0;
                     for (const file of files) {
                         n++;
@@ -117,8 +220,9 @@
                     const result = await response.json();
  
                     if (result.success) {
-                        statusEl.innerText = "Upload successful! (" + result.count + " file" + (result.count === 1 ? "" : "s") + ")";
-                        fileInput.value = "";
+                        statusEl.innerText = "Upload successful! (" + result.count + " post" + (result.count === 1 ? "" : "s") + ")";
+                        if (mode === "image") fileInput.value = "";
+                        else textInput.value = "";
                         loadGallery();
                     } else {
                         statusEl.innerText = "Upload failed: " + (result.error || "unknown error");
