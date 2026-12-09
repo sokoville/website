@@ -1,7 +1,7 @@
 #gallery {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 12px;
+    gap: 10px;
 }
 
 #gallery img {
@@ -23,6 +23,14 @@
 
 #upload h2 {
     text-align: right;
+}
+
+#desktop-banner {
+    display: block;
+}
+
+#mobile-banner {
+    display: none;
 }
 
 main {
@@ -72,5 +80,13 @@ main {
 
     #gallery img {
         height: 160px;
+    }
+
+    #desktop-banner {
+        display: none;
+    }
+
+    #mobile-banner {
+        display: block;
     }
 }
