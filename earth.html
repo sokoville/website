@@ -20,7 +20,7 @@
                     <textarea id="textInput" rows="3" placeholder="write something..."></textarea>
                 </div>
                 <span id="imagePane">
-                        <input type="file" id="fileInput" accept="image/*" multiple>
+                        <input type="file" id="fileInput" accept="image/*" multiple value="">
                  </span>
                 <input type="password" id="pass" placeholder="password">
                 <button id="uploadBtn">Upload</button>
@@ -32,8 +32,15 @@
             </main>
         </div>
 
+        <div id="lightbox" role="dialog" aria-modal="true" hidden>
+            <button type="button" id="lbClose">&times;</button>
+            <button type="button" id="lbPrev">&#8249;</button>
+            <img id="lbImg" alt="">
+            <button type="button" id="lbNext">&#8250;</button>
+        </div>
+
         <script>
-           // Change this if you name the Worker something other than "gallery-upload".
+            // Change this if you name the Worker something other than "gallery-upload".
             const workerUrl = "https://earthupload.matthewbogen06.workers.dev/";
  
             const statusEl = document.getElementById("status");
@@ -85,11 +92,96 @@
                 document.getElementById("textInput").focus();
             });
  
+            // ---- Image pop-up (lightbox) ----------------------------------
+            let imageUrls = [];      // every image in the gallery, in display order
+            let lbIndex = -1;
+            let lbReturnFocus = null;
+            const lb = {
+                el: document.getElementById("lightbox"),
+                img: document.getElementById("lbImg"),
+                prev: document.getElementById("lbPrev"),
+                next: document.getElementById("lbNext"),
+                close: document.getElementById("lbClose"),
+            };
+ 
+            function showLightbox(i) {
+                lbIndex = i;
+                lb.img.src = imageUrls[i];
+                lb.prev.style.visibility = i > 0 ? "visible" : "hidden";
+                lb.next.style.visibility = i < imageUrls.length - 1 ? "visible" : "hidden";
+                // warm the cache for the neighbours so stepping feels instant
+                for (const j of [i - 1, i + 1]) {
+                    if (imageUrls[j]) new Image().src = imageUrls[j];
+                }
+            }
+ 
+            function openLightbox(i, fromEl) {
+                lbReturnFocus = fromEl;
+                lb.el.hidden = false;
+                document.body.style.overflow = "hidden";   // stop the page scrolling behind
+                showLightbox(i);
+                lb.close.focus();
+            }
+ 
+            function closeLightbox() {
+                lb.el.hidden = true;
+                lb.img.removeAttribute("src");
+                document.body.style.overflow = "";
+                lbIndex = -1;
+                if (lbReturnFocus) lbReturnFocus.focus();
+            }
+ 
+            function step(delta) {
+                const j = lbIndex + delta;
+                if (j >= 0 && j < imageUrls.length) showLightbox(j);
+            }
+ 
+            lb.close.addEventListener("click", closeLightbox);
+            lb.prev.addEventListener("click", () => step(-1));
+            lb.next.addEventListener("click", () => step(1));
+            lb.el.addEventListener("click", (e) => {
+                if (e.target === lb.el) closeLightbox();   // click on the dark backdrop
+            });
+ 
+            document.addEventListener("keydown", (e) => {
+                if (lb.el.hidden) return;
+                if (e.key === "Escape") closeLightbox();
+                else if (e.key === "ArrowLeft") step(-1);
+                else if (e.key === "ArrowRight") step(1);
+                else if (e.key === "Tab") {
+                    // keep keyboard focus inside the pop-up while it is open
+                    const stops = [lb.close, lb.prev, lb.next].filter((b) => b.style.visibility !== "hidden");
+                    const at = stops.indexOf(document.activeElement);
+                    e.preventDefault();
+                    stops[(at + (e.shiftKey ? stops.length - 1 : 1)) % stops.length].focus();
+                }
+            });
+ 
+            // swipe left/right on touch screens
+            let touchX = 0, touchY = 0;
+            lb.el.addEventListener("touchstart", (e) => {
+                touchX = e.changedTouches[0].clientX;
+                touchY = e.changedTouches[0].clientY;
+            }, { passive: true });
+            lb.el.addEventListener("touchend", (e) => {
+                const dx = e.changedTouches[0].clientX - touchX;
+                const dy = e.changedTouches[0].clientY - touchY;
+                if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
+            }, { passive: true });
+ 
             function imageTile(url) {
+                const index = imageUrls.push(url) - 1;
+ 
+                // Still a real link, so middle-click / ctrl-click opens the file in a new tab
                 const link = document.createElement("a");
                 link.href = url;
                 link.target = "_blank";
                 link.rel = "noopener";
+                link.addEventListener("click", (e) => {
+                    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+                    e.preventDefault();
+                    openLightbox(index, link);
+                });
  
                 const img = document.createElement("img");
                 img.src = url;
@@ -102,10 +194,10 @@
  
             function textCard(text) {
                 const card = document.createElement("div");
-                card.className = "card";
+                card.className = "text_card";
  
                 const body = document.createElement("div");
-                body.className = "text";
+                body.className = "text_body";
                 body.textContent = text;   // textContent, never innerHTML: text can't inject markup
                 card.appendChild(body);
  
@@ -126,8 +218,8 @@
  
             // Mark cards whose text doesn't fit, so only those fade out and expand.
             function markClipped() {
-                for (const card of galleryEl.querySelectorAll(".card:not(.open)")) {
-                    const body = card.querySelector(".text");
+                for (const card of galleryEl.querySelectorAll(".text_card:not(.open)")) {
+                    const body = card.querySelector(".text_body");
                     const clipped = body.scrollHeight > body.clientHeight + 1;
                     card.classList.toggle("clipped", clipped);
                     if (clipped) {
@@ -156,6 +248,7 @@
                     const entries = await res.json();
  
                     galleryEl.replaceChildren();
+                    imageUrls = [];
                     if (!entries.length) {
                         galleryEl.textContent = "Nothing here yet.";
                         return;
