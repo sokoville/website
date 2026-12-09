@@ -131,12 +131,17 @@ main {
         width: 100%;
         max-width: 100%;
         font-size: 16px;
-        max-height: 10em;
         min-width: 100%;
         margin-top: 0.5em;
     }
 
-    #upload button {
+    #upload textarea {
+        min-height: 1em;
+        max-height: 5em;
+
+    }
+
+    #upload .uploadBtn {
         margin-top: 1em;
         padding: 0.6em 1.4em;
     }
