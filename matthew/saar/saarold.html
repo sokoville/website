@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Exampleland — Country profile</title>
+	<style>
+		:root { color-scheme: light; --blue: #3366cc; --border: #a2a9b1; --muted: #54595d; }
+		* { box-sizing: border-box; }
+		body { margin: 0; color: #202122; background: #fff; font: 16px/1.6 Arial, sans-serif; }
+		a { color: var(--blue); text-decoration: none; }
+		a:hover { text-decoration: underline; }
+		.topbar { height: 58px; border-bottom: 1px solid #eaecf0; display: flex; align-items: center; gap: 18px; padding: 0 5%; }
+		.brand { display: flex; align-items: center; gap: 10px; color: #202122; font-family: Georgia, serif; font-size: 20px; }
+		.brand-mark { width: 34px; height: 34px; border: 2px solid #72777d; border-radius: 50%; display: grid; place-items: center; font-size: 19px; }
+		.search { margin-left: auto; width: min(320px, 42vw); border: 1px solid var(--border); padding: 7px 10px; font-size: 14px; }
+		.layout { max-width: 1180px; margin: 28px auto; padding: 0 24px; display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 38px; }
+		nav { border-right: 1px solid #eaecf0; padding-right: 18px; font-size: 14px; }
+		nav h2 { font-size: 14px; margin: 0 0 10px; font-weight: 600; }
+		nav a { display: block; padding: 4px 0; }
+		main { min-width: 0; }
+		h1 { font: 400  treinta 32px/1.2 Georgia, serif; margin: 0; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+		.subtitle { color: var(--muted); margin: 8px 0 22px; font-size: 14px; }
+		h2 { font: 400 24px/1.3 Georgia, serif; border-bottom: 1px solid var(--border); margin: 28px 0 12px; padding-bottom: 4px; }
+		p { margin: 0 0 14px; }
+		.infobox { float: right; width: 290px; margin: 0 0 20px 24px; border: 1px solid var(--border); background: #f8f9fa; padding: 12px; font-size: 14px; }
+		.infobox h2 { border: 0; text-align: center; margin: 2px 0 8px; padding: 0; font-size: 20px; font-weight: 600; }
+		.flag { height: 112px; display: flex; flex-direction: column; border: 1px solid #aaa; margin-bottom: 10px; }
+		.flag span { flex: 1; }
+		.flag span:nth-child(1) { background: #d33; }
+		.flag span:nth-child(2) { background: #fff; }
+		.flag span:nth-child(3) { background: #287447; }
+		.caption { color: var(--muted); text-align: center; font-size: 12px; margin: -5px 0 10px; }
+		table { width: 100%; border-collapse: collapse; }
+		th, td { padding: 5px 7px; text-align: left; vertical-align: top; border-top: 1px solid #eaecf0; }
+		th { width: 42%; font-weight: 600; }
+		.contents { display: inline-block; border: 1px solid var(--border); background: #f8f9fa; padding: 12px 18px; margin: 4px 0; font-size: 14px; }
+		.contents strong { display: block; margin-bottom: 5px; }
+		.contents ol { margin: 0; padding-left: 22px; }
+		footer { border-top: 1px solid #eaecf0; color: var(--muted); font-size: 13px; padding: 18px 5%; margin-top: 30px; }
+		@media (max-width: 720px) { .layout { display: block; margin-top: 20px; } nav { display: none; } .infobox { width: min(100%, 290px); float: none; margin: 0 auto 20px; } h1 { font-size: 28px; } }
+	</style>
+</head>
+<body>
+	<header class="topbar">
+		<a class="brand" href="#top" aria-label="Open encyclopedia home"><span class="brand-mark">◈</span><span>Open Encyclopedia</span></a>
+		<input class="search" type="search" aria-label="Search the encyclopedia" placeholder="Search the encyclopedia">
+	</header>
+	<div class="layout" id="top">
+		<nav aria-label="Contents">
+			<h2>In this article</h2>
+			<a href="#overview">Overview</a>
+			<a href="#history">History</a>
+			<a href="#geography">Geography</a>
+			<a href="#government">Government</a>
+			<a href="#culture">Culture</a>
+		</nav>
+		<main>
+			<h1>Exampleland</h1>
+			<p class="subtitle">From the Open Encyclopedia, a fictional country profile</p>
+			<aside class="infobox" aria-label="Exampleland facts">
+				<h2>Exampleland</h2>
+				<div class="flag" role="img" aria-label="Flag with red, white, and green horizontal bands"><span></span><span></span><span></span></div>
+				<p class="caption">Flag of Exampleland</p>
+				<table>
+					<tr><th>Capital</th><td>Sample City</td></tr>
+					<tr><th>Official language</th><td>Examplean</td></tr>
+					<tr><th>Government</th><td>Parliamentary republic</td></tr>
+					<tr><th>Area</th><td>125,000 km²</td></tr>
+					<tr><th>Population</th><td>8.4 million</td></tr>
+					<tr><th>Currency</th><td>Example crown (EXC)</td></tr>
+					<tr><th>Time zone</th><td>UTC +2</td></tr>
+				</table>
+			</aside>
+			<p><b>Exampleland</b> is a fictional country used here to demonstrate a simple, encyclopedia-style country article. It is known for its varied landscapes, historic towns, and lively cultural traditions. Its people and institutions reflect a long history of regional exchange.</p>
+			<div class="contents"><strong>Contents</strong><ol><li><a href="#overview">Overview</a></li><li><a href="#history">History</a></li><li><a href="#geography">Geography</a></li><li><a href="#government">Government</a></li><li><a href="#culture">Culture</a></li></ol></div>
+			<section id="overview"><h2>Overview</h2><p>Exampleland lies at the meeting point of several natural regions. Most residents live in towns and cities, while smaller communities are spread across the countryside. Sample City, the capital, is the country's largest urban center.</p></section>
+			<section id="history"><h2>History</h2><p>Archaeological evidence suggests that communities have lived in the region for thousands of years. Over time, trade routes connected its settlements with neighboring lands. Exampleland became a unified republic in the modern era, and its national institutions have since developed through civic debate and reform.</p></section>
+			<section id="geography"><h2>Geography</h2><p>The country includes a central plain, wooded highlands in the north, and a temperate coastline to the west. Several rivers support agriculture and provide habitats for native wildlife. The climate varies from mild and rainy near the coast to cooler inland.</p></section>
+			<section id="government"><h2>Government</h2><p>Exampleland is a parliamentary republic. Citizens elect representatives to a national assembly, which passes laws and appoints a government. Local councils oversee many public services in their communities.</p></section>
+			<section id="culture"><h2>Culture</h2><p>Music, seasonal festivals, and regional cuisine are important parts of public life. Examplean is the official language, and several regional dialects are spoken. Museums and historic sites preserve the country's art and shared heritage.</p></section>
+		</main>
+	</div>
+	<footer>This is a fictional example page. Facts and names are illustrative.</footer>
+</body>
+</html>

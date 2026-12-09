@@ -1,0 +1,14 @@
+#infobox {
+    float: right;
+    width: 290px;
+    margin: 0 0 20px 24px;
+    border: 1px solid #a2a9b1;
+    background: #f8f9fa;
+    padding: 1em;
+}
+
+#infobox h2 {
+    text-align: center;
+    margin: 2px 0px 8px;
+    font-size: 1.35em;
+}
