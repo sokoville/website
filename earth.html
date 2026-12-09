@@ -44,51 +44,58 @@
 
         <script>
             // Change this if you name the Worker something other than "gallery-upload".
-            const workerUrl = "https://earthupload.matthewbogen06.workers.dev/";
-
+            const workerUrl = "https://gallery-upload.matthewbogen06.workers.dev/";
+ 
             const statusEl = document.getElementById("status");
             const galleryEl = document.getElementById("gallery");
-
-            async function compress(file, maxSide = 2000, quality = 0.82) {
-                // Leave animated GIFs alone, since a canvas would flatten them to one frame
+ 
+            // Shrinks an image in the browser before upload: caps the longest side
+            // and re-encodes as WebP. Tweak these two numbers to taste.
+            const MAX_SIDE = 2000;   // longest edge in pixels
+            const QUALITY = 0.82;    // 0-1, below ~0.7 artifacts start to show
+ 
+            async function compress(file) {
+                // Animated GIFs would be flattened to one frame, so send them untouched
                 if (file.type === "image/gif") return file;
-
+ 
                 const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-                const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+                const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
                 const canvas = new OffscreenCanvas(
                     Math.round(bitmap.width * scale),
                     Math.round(bitmap.height * scale)
                 );
                 canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-                const blob = await canvas.convertToBlob({ type: "image/webp", quality });
-
-                // Keep the original if compressing somehow made it bigger
-                return blob.size < file.size ? blob : file;
+                bitmap.close();
+ 
+                const blob = await canvas.convertToBlob({ type: "image/webp", quality: QUALITY });
+ 
+                // Keep the original if compressing made it bigger (or WebP isn't supported)
+                return blob.type === "image/webp" && blob.size < file.size ? blob : file;
             }
-
+ 
             async function loadGallery() {
                 try {
                     const res = await fetch(workerUrl + "images.json", { cache: "no-store" });
                     const urls = await res.json();
-
+ 
                     galleryEl.replaceChildren();
                     if (!urls.length) {
                         galleryEl.textContent = "No pictures yet.";
                         return;
                     }
-
+ 
                     // The manifest is oldest -> newest; show newest first.
                     for (const url of urls.slice().reverse()) {
                         const link = document.createElement("a");
                         link.href = url;
                         link.target = "_blank";
                         link.rel = "noopener";
-
+ 
                         const img = document.createElement("img");
                         img.src = url;
                         img.alt = "";
                         img.loading = "lazy";
-
+ 
                         link.appendChild(img);
                         galleryEl.appendChild(link);
                     }
@@ -96,12 +103,12 @@
                     galleryEl.textContent = "Could not load pictures.";
                 }
             }
-
+ 
             document.getElementById("uploadBtn").addEventListener("click", async () => {
                 const fileInput = document.getElementById("fileInput");
                 const files = fileInput.files;
                 const pass = document.getElementById("pass").value;
-
+ 
                 if (!files.length) {
                     alert("Choose a file");
                     return;
@@ -110,20 +117,23 @@
                     alert("Enter a password");
                     return;
                 }
-
-                const formData = new FormData();
-                for (const file of files) {
-                    const small = await compress(file);
-                    formData.append("file", small, "image");
-                }
-                formData.append("password", pass);
-
-                statusEl.innerText = "Uploading...";
-
+ 
                 try {
+                    const formData = new FormData();
+                    let n = 0;
+                    for (const file of files) {
+                        n++;
+                        statusEl.innerText = "Compressing " + n + " of " + files.length + "...";
+                        const small = await compress(file);
+                        formData.append("file", small, "image");
+                    }
+                    formData.append("password", pass);
+ 
+                    statusEl.innerText = "Uploading...";
+ 
                     const response = await fetch(workerUrl, { method: "POST", body: formData });
                     const result = await response.json();
-
+ 
                     if (result.success) {
                         statusEl.innerText = "Upload successful! (" + result.count + " file" + (result.count === 1 ? "" : "s") + ")";
                         fileInput.value = "";
@@ -135,7 +145,7 @@
                     statusEl.innerText = "Upload failed";
                 }
             });
-
+ 
             loadGallery();
         </script>
     </body>
