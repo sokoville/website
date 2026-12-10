@@ -106,6 +106,9 @@
 
 .upload_mode_button.active {
     opacity: 1;
+}
+
+.upload_mode_button.active span {
     text-decoration: underline;
     text-decoration-style: wavy;
 }
@@ -127,7 +130,7 @@
 }
 
 #upload select {
-    width: 100%;
+    width: 80%;
     margin-bottom: 0.5rem;
 }
 
@@ -143,6 +146,7 @@
 
 #upload h2 {
     text-align: right;
+    margin-bottom: 0.45em;
 }
 
 #desktop-banner {
@@ -187,6 +191,7 @@ body:has(#textPane:not([hidden])) #gallery {
     #upload textarea,
     #upload input[type="file"],
     #upload input[type="password"],
+    #upload input[type="username"],
     #upload select {
         display: block;
         box-sizing: border-box;

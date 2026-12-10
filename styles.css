@@ -59,6 +59,14 @@ h2 {
     white-space: nowrap;
 }
 
+.bold {
+    font-weight: bold;
+}
+
+.question_mark {
+    font-size: 1.15rem;
+}
+
 .fake_link {
     color: blue; 
     text-decoration: underline; 
@@ -69,51 +77,45 @@ h2 {
   display: none;
 }
 
+.inline {
+    display: inline;
+}
+
+.index_table br {
+    margin-top: 0.075rem;
+}
+
+.index_table {
+    padding-top: 0.15rem;
+}
+
+
 .view_more:not(:checked) ~ label,
-.view_more:checked ~ .hidden {
-    display: block;
-}
-
-.view_more,
-.view_more:checked ~ label {
-    display: none;
-}
-
+.view_more:checked ~ .hidden,
 .view_more_it:not(:checked) ~ label,
-.view_more_it:checked ~ .hidden {
-    display: block;
-}
-
-.view_more_it,
-.view_more_it:checked ~ label {
-    display: none;
-}
-
+.view_more_it:checked ~ .hidden,
 .view_more_de:not(:checked) ~ label,
-.view_more_de:checked ~ .hidden {
-    display: block;
-}
-
-.view_more_de,
-.view_more_de:checked ~ label {
-    display: none;
-}
-
+.view_more_de:checked ~ .hidden,
 .view_more_nl:not(:checked) ~ label,
-.view_more_nl:checked ~ .hidden {
-    display: block;
-}
-
-.view_more_nl,
-.view_more_nl:checked ~ label {
-    display: none;
-}
-
+.view_more_nl:checked ~ .hidden,
 .view_more_la:not(:checked) ~ label,
 .view_more_la:checked ~ .hidden {
     display: block;
 }
 
+.view_more:not(:checked) ~ label,
+.view_more:checked ~ .hidden .en:lang(en) {
+    display: block;
+}
+
+.view_more,
+.view_more:checked ~ label,
+.view_more_it,
+.view_more_it:checked ~ label,
+.view_more_de,
+.view_more_de:checked ~ label,
+.view_more_nl,
+.view_more_nl:checked ~ label,
 .view_more_la,
 .view_more_la:checked ~ label {
     display: none;
@@ -140,4 +142,4 @@ h2 {
 }
 
 .en, .it, .de, .la, .nl { display:none; }
-.en:lang(en), .it:lang(it), .de:lang(de), .la:lang(la), .nl:lang(nl) { display:block; }
+.en:lang(en), .it:lang(it), .de:lang(de), .la:lang(la), .nl:lang(nl) { display:inline-block; }
