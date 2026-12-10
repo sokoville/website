@@ -47,6 +47,7 @@
 
         <span class="bottom_left"><a class="plain" href="index.html">舎</a></span>
 
+
         <script>
             // Change this if you name the Worker something other than "gallery-upload".
             const workerUrl = "https://earthupload.matthewbogen06.workers.dev/";
@@ -58,62 +59,41 @@
             // and re-encodes as WebP. Tweak these two numbers to taste.
             const MAX_SIDE = 2000;   // longest edge in pixels
             const QUALITY = 0.82;    // 0-1, below ~0.7 artifacts start to show
-            
-            // Safari can't encode WebP in a canvas (it silently hands back PNG), so check once.
-            let webpSupported;
-            async function canEncodeWebp() {
-                if (webpSupported === undefined) {
-                    const canvas = new OffscreenCanvas(1, 1);
-                    canvas.getContext("2d");               // a canvas must have a context before it can encode
-                    const probe = await canvas.convertToBlob({ type: "image/webp" });
-                    webpSupported = probe.type === "image/webp";
-                }
-                return webpSupported;
-            }
-
+ 
             async function compress(file) {
                 // Animated GIFs would be flattened to one frame, so send them untouched
                 if (file.type === "image/gif") return file;
-
-                // WebP where the browser can make it; otherwise JPEG for photos, PNG for PNGs (keeps transparency)
-                let outType = "image/webp";
-                if (!(await canEncodeWebp())) outType = file.type === "image/png" ? "image/png" : "image/jpeg";
-
+ 
                 const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
                 const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
                 const canvas = new OffscreenCanvas(
                     Math.round(bitmap.width * scale),
                     Math.round(bitmap.height * scale)
                 );
-                const ctx = canvas.getContext("2d");
-                if (outType === "image/jpeg") {            // JPEG has no transparency: avoid black backgrounds
-                    ctx.fillStyle = "#fff";
-                    ctx.fillRect(0, 0, canvas.width, canvas.height);
-                }
-                ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+                canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
                 bitmap.close();
-
-                const blob = await canvas.convertToBlob({ type: outType, quality: QUALITY });
-
-                // Keep the original if re-encoding made it bigger
-                return blob.size < file.size ? blob : file;
+ 
+                const blob = await canvas.convertToBlob({ type: "image/webp", quality: QUALITY });
+ 
+                // Keep the original if compressing made it bigger (or WebP isn't supported)
+                return blob.type === "image/webp" && blob.size < file.size ? blob : file;
             }
  
             const MAX_TEXT_BYTES = 1400;   // keep in sync with the Worker
+ 
+            // Font keys (same keys as the <option> values and the Worker's FONTS list)
             const FONT_STACKS = {
                 times: '"Times New Roman", Times, serif',
                 sans: 'Arial, Helvetica, sans-serif',
-                cursive: 'cursive',
-                monospace: 'monospace'
+                cursive: '"Brush Script MT", "Apple Chancery", cursive',
             };
             const fontSelect = document.getElementById("fontSelect");
-
-            // optional: preview the font in the text box while typing
+ 
+            // preview the chosen font while typing
             fontSelect.addEventListener("change", () => {
                 document.getElementById("textInput").style.fontFamily = FONT_STACKS[fontSelect.value];
             });
-
-
+ 
             // IMAGE / TEXT buttons: choose which kind of post the form creates.
             // Only the visible kind is sent; the other keeps its draft until you switch back.
             let mode = "image";
@@ -198,12 +178,6 @@
                     stops[(at + (e.shiftKey ? stops.length - 1 : 1)) % stops.length].focus();
                 }
             });
-
-            function squiggle_update() {
-                document.body.style.fontFamily = "cursive";
-            };
-
-            document.getElementById("squiggle_update").addEventListener("click", squiggle_update);
  
             // swipe left/right on touch screens
             let touchX = 0, touchY = 0;
@@ -240,9 +214,10 @@
                 return link;
             }
  
-            function textCard(text) {
+            function textCard(text, font) {
                 const card = document.createElement("div");
                 card.className = "text_card";
+                // unknown or missing font (older posts) falls back to Times
                 card.style.fontFamily = FONT_STACKS[font] || FONT_STACKS.times;
  
                 const body = document.createElement("div");
