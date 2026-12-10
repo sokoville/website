@@ -107,7 +107,7 @@
 .upload_mode_button.active {
     opacity: 1;
     text-decoration: underline;
-    text-underline-offset: 0.15em;
+    text-decoration-style: wavy;
 }
 
 .upload_mode_button:hover,
