@@ -10,7 +10,7 @@
     <body>
         <div id="page_container">
             <h2 id="title">OUR EARTH (1)</h2> 
-            <div id="mobile-banner">Text posts updated. Zoetrope added.</div>
+            <div id="mobile-banner">Text posts updated. Zoetrope added. Safari uploads fixed.</div>
             <div id="upload">
                 <h2>UPLOAD
                     <button type="button" class="upload_mode_button active" id="modeImage" aria-pressed="true">IMAGE</button> 
@@ -26,7 +26,7 @@
                 <button id="uploadBtn">Upload</button>
                 <p id="status"></p>
             </div>
-            <div id="desktop-banner">Text posts updated. Zoetrope added.</div>
+            <div id="desktop-banner">Text posts updated. Zoetrope added. Safari uploads fixed.</div>
             <main>
                 <div id="gallery">Loading...</div>
             </main>
@@ -53,23 +53,44 @@
             const MAX_SIDE = 2000;   // longest edge in pixels
             const QUALITY = 0.82;    // 0-1, below ~0.7 artifacts start to show
  
+            // Safari can't encode WebP in a canvas (it silently hands back PNG), so check once.
+            let webpSupported;
+            async function canEncodeWebp() {
+                if (webpSupported === undefined) {
+                    const canvas = new OffscreenCanvas(1, 1);
+                    canvas.getContext("2d");               // a canvas must have a context before it can encode
+                    const probe = await canvas.convertToBlob({ type: "image/webp" });
+                    webpSupported = probe.type === "image/webp";
+                }
+                return webpSupported;
+            }
+
             async function compress(file) {
                 // Animated GIFs would be flattened to one frame, so send them untouched
                 if (file.type === "image/gif") return file;
- 
+
+                // WebP where the browser can make it; otherwise JPEG for photos, PNG for PNGs (keeps transparency)
+                let outType = "image/webp";
+                if (!(await canEncodeWebp())) outType = file.type === "image/png" ? "image/png" : "image/jpeg";
+
                 const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
                 const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
                 const canvas = new OffscreenCanvas(
                     Math.round(bitmap.width * scale),
                     Math.round(bitmap.height * scale)
                 );
-                canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+                const ctx = canvas.getContext("2d");
+                if (outType === "image/jpeg") {            // JPEG has no transparency: avoid black backgrounds
+                    ctx.fillStyle = "#fff";
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                }
+                ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
                 bitmap.close();
- 
-                const blob = await canvas.convertToBlob({ type: "image/webp", quality: QUALITY });
- 
-                // Keep the original if compressing made it bigger (or WebP isn't supported)
-                return blob.type === "image/webp" && blob.size < file.size ? blob : file;
+
+                const blob = await canvas.convertToBlob({ type: outType, quality: QUALITY });
+
+                // Keep the original if re-encoding made it bigger
+                return blob.size < file.size ? blob : file;
             }
  
             const MAX_TEXT_BYTES = 1400;   // keep in sync with the Worker
