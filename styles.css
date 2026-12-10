@@ -34,7 +34,7 @@ h2 {
 }
 
 .bottom_left {
-    position: absolute; 
+    position: fixed; 
     bottom: 1.2rem; 
     left: 2rem
 }
