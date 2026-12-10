@@ -122,8 +122,8 @@
     font: inherit;
     max-width: 256px;
     min-width: 256px;
-    min-height: 84vh;
-    max-height: 84vh;
+    min-height: 81vh;
+    max-height: 81vh;
 }
 
 #upload select {
