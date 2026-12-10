@@ -18,6 +18,12 @@
                 </h2>
                 <div id="textPane" hidden>
                     <textarea id="textInput" rows="3" placeholder="write something..."></textarea>
+                    <select id="fontSelect" name="font">
+                        <option value="times" selected>Times New Roman</option>
+                        <option value="sans">Arial</option>
+                        <option value="cursive">Cursive</option>
+                        <option value="monospace">Monospace</option>
+                    </select>
                 </div>
                 <span id="imagePane">
                         <input type="file" id="fileInput" accept="image/*" multiple value="">
@@ -26,7 +32,7 @@
                 <button id="uploadBtn">Upload</button>
                 <p id="status"></p>
             </div>
-            <div id="desktop-banner">Welcome to the first day of the first world.</div>
+            <div id="desktop-banner">Welcome to the first day of the first world. <button id="squiggle_update" class="upload_mode_button" style="opacity: .95;">Cursive (optional)</button></div>
             <main>
                 <div id="gallery">Loading...</div>
             </main>
@@ -52,7 +58,7 @@
             // and re-encodes as WebP. Tweak these two numbers to taste.
             const MAX_SIDE = 2000;   // longest edge in pixels
             const QUALITY = 0.82;    // 0-1, below ~0.7 artifacts start to show
- 
+            
             // Safari can't encode WebP in a canvas (it silently hands back PNG), so check once.
             let webpSupported;
             async function canEncodeWebp() {
@@ -94,7 +100,20 @@
             }
  
             const MAX_TEXT_BYTES = 1400;   // keep in sync with the Worker
- 
+            const FONT_STACKS = {
+                times: '"Times New Roman", Times, serif',
+                sans: 'Arial, Helvetica, sans-serif',
+                cursive: 'cursive',
+                monospace: 'monospace'
+            };
+            const fontSelect = document.getElementById("fontSelect");
+
+            // optional: preview the font in the text box while typing
+            fontSelect.addEventListener("change", () => {
+                document.getElementById("textInput").style.fontFamily = FONT_STACKS[fontSelect.value];
+            });
+
+
             // IMAGE / TEXT buttons: choose which kind of post the form creates.
             // Only the visible kind is sent; the other keeps its draft until you switch back.
             let mode = "image";
@@ -179,6 +198,12 @@
                     stops[(at + (e.shiftKey ? stops.length - 1 : 1)) % stops.length].focus();
                 }
             });
+
+            function squiggle_update() {
+                document.body.style.fontFamily = "cursive";
+            };
+
+            document.getElementById("squiggle_update").addEventListener("click", squiggle_update);
  
             // swipe left/right on touch screens
             let touchX = 0, touchY = 0;
@@ -218,6 +243,7 @@
             function textCard(text) {
                 const card = document.createElement("div");
                 card.className = "text_card";
+                card.style.fontFamily = FONT_STACKS[font] || FONT_STACKS.times;
  
                 const body = document.createElement("div");
                 body.className = "text_body";
@@ -283,7 +309,7 @@
                         if (typeof entry === "string") {
                             galleryEl.appendChild(imageTile(entry));
                         } else if (entry.type === "text") {
-                            galleryEl.appendChild(textCard(entry.text));
+                            galleryEl.appendChild(textCard(entry.text, entry.font));
                         } else if (entry.type === "image") {
                             galleryEl.appendChild(imageTile(entry.url));
                         }
@@ -320,7 +346,10 @@
  
                 try {
                     const formData = new FormData();
-                    if (text) formData.append("text", text);
+                    if (text) {
+                        formData.append("text", text);
+                        formData.append("font", fontSelect.value);
+                    }
                     let n = 0;
                     for (const file of files) {
                         n++;
