@@ -78,10 +78,10 @@
     opacity: 1;
 }
 
-#lbClose { top: 4px; right: 8px; }
-#lbPrev, #lbNext { top: 50%; transform: translateY(-50%); }
-#lbPrev { left: 4px; }
-#lbNext { right: 4px; }
+#lightbox_close { top: 4px; right: 8px; }
+#lightbox_previous, #lightbox_next { top: 50%; transform: translateY(-50%); }
+#lightbox_previous { left: 4px; }
+#lightbox_next { right: 4px; }
 
 .text_card {
     box-sizing: border-box;
@@ -109,8 +109,52 @@
 }
 
 .text_card.open {
-    grid-column: 1 / -1;
     height: auto;
+}
+
+#gallery .post > a {
+    display: block;
+}
+
+.post {
+    position: relative;
+}
+
+.post.open {
+    grid-column: 1 / -1;
+}
+
+.post.open .text_card {
+    padding-bottom: 16px;
+}
+
+/*.byline {
+    margin: 3px 0px -6px 2px;
+    font-size: 0.8em;
+    color: gray;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-style: italic;
+}*/
+
+.byline {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    margin: 0;
+    padding: 0 8px 5px;
+    font-size: 0.8em;
+    color: dimgray;
+    pointer-events: none;      /* clicks go through to the image / text card */
+    font-style: italic;
+}
+
+.post:has(> a) > .byline {
+    padding-top: 14px;
+    color: #fff;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.65), rgba(0, 0, 0, 0));
 }
 
 .text_card.open .text_body {
@@ -194,6 +238,12 @@ main {
     margin-top: 2.25em;
 }
 
+body:has(#text_upload:not([hidden])) #upload input[type="text"] {
+    display: block;
+    margin-bottom: 0.5em;
+    min-width: 94%;
+}
+
 body:has(#text_upload:not([hidden])) #gallery {
     padding-right: 10px;
 }
@@ -219,7 +269,7 @@ body:has(#text_upload:not([hidden])) #gallery {
     #upload textarea,
     #upload input[type="file"],
     #upload input[type="password"],
-    #upload input[type="username"],
+    #upload input[type="text"],
     #upload select {
         display: block;
         box-sizing: border-box;
@@ -250,6 +300,10 @@ body:has(#text_upload:not([hidden])) #gallery {
 
     main {
         margin-top: 0.5em;
+    }
+
+    .byline { 
+        margin-bottom: -2px;
     }
 
     #gallery {

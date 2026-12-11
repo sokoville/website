@@ -3,6 +3,9 @@ const WORKER_URL = "https://earthupload.matthewbogen06.workers.dev/";
 const statusP = document.getElementById("status");
 const gallery = document.getElementById("gallery");
 const selectFont = document.getElementById("font_select");
+const nameInput = document.getElementById("name_input")
+
+try {nameInput.value = localStorage.getItem("nickname") || "";} catch (err) {}
 
 const uploadPanes = {image: document.getElementById("image_upload"), text: document.getElementById("text_upload")};
 const uploadModeButtons = {image: document.getElementById("image_mode_button"), text: document.getElementById("text_mode_button")};
@@ -172,6 +175,7 @@ function textCard(text, font) {
         if (!card.classList.contains("clipped")) return;
         const open = card.classList.toggle("open");
         card.setAttribute("aria-expanded", open);
+        card.closest(".post").classList.toggle("open", open);
     };
     card.addEventListener("click", toggle);
     card.addEventListener("keydown", (e) => {
@@ -181,6 +185,21 @@ function textCard(text, font) {
         }
     });
     return card;
+}
+
+function makePost(element, name) {
+    const post = document.createElement("div");
+    post.className = "post";
+    post.appendChild(element);
+
+    if (typeof name === "string" && name) {
+        const byline = document.createElement("div");
+        byline.className = "byline"
+        byline.textContent = "via " + name;
+        byline.title = name;
+        post.appendChild(byline);
+    }
+    return post;
 }
 
 // Mark cards whose text doesn't fit, so only those fade out and expand.
@@ -217,7 +236,7 @@ async function loadGallery() {
         gallery.replaceChildren();
         image_urls = [];
         if (!entries.length) {
-            gallery.textContent = "Nothing here yet.";
+            gallery.textContent = "Nothing here yet...";
             return;
         }
 
@@ -225,16 +244,16 @@ async function loadGallery() {
         for (const entry of entries.slice().reverse()) {
             // Older manifests were plain lists of image URLs
             if (typeof entry === "string") {
-                gallery.appendChild(imageTile(entry));
+                gallery.appendChild(makePost(imageTile(entry)));
             } else if (entry.type === "text") {
-                gallery.appendChild(textCard(entry.text, entry.font));
+                gallery.appendChild(makePost(textCard(entry.text, entry.font), entry.name));
             } else if (entry.type === "image") {
-                gallery.appendChild(imageTile(entry.url));
+                gallery.appendChild(makePost(imageTile(entry.url), entry.name));
             }
         }
         markClipped();
     } catch (err) {
-        gallery.textContent = "Could not load the gallery.";
+        gallery.textContent = "Couldn't load the gallery.";
     }
 }
 
@@ -264,6 +283,8 @@ async function upload() {
 
     try {
         const formData = new FormData();
+        const name = nameInput.value.trim();
+        if (name) formData.append("name", name);
         if (text) {
             formData.append("text", text);
             formData.append("font", selectFont.value);
@@ -284,6 +305,7 @@ async function upload() {
 
         if (result.success) {
             statusP.innerText = "Upload successful! (" + result.count + " post" + (result.count === 1 ? "" : "s") + ")";
+            try {localStorage.setItem("nickname", name);} catch (err) {}
             if (mode === "image") fileInput.value = "";
             else textInput.value = "";
             loadGallery();
