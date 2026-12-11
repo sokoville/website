@@ -7,31 +7,48 @@
         <link rel="stylesheet" href="styles.css?v=1.0">
         <link rel="stylesheet" href="world.css?v=1.0">
         <script src="components/language.js" defer></script>
+        <script src="components/world.js" defer></script>
     </head>
     <body>
         <div id="page_container">
-            <h2 id="title"><span class="greeting">WELCOME TO WORLD</span><span class="greeting">BENVENUTO NEL MONDO</span><span class="greeting">WELKOM IN DE WERELD</span></h2> 
+            <h2 id="title">
+                <span class="greeting">WELCOME TO WORLD</span>
+                <span class="greeting">BENVENUTO NEL MONDO</span>
+                <span class="greeting">WELKOM IN DE WERELD</span>
+            </h2> 
             <div id="mobile-banner">Don't overthink it—your posts! Just share something! It's as anonymous as you'd like, anyway!</div>
             <div id="upload">
                 <h2><span class="en">UPLOAD</span><span class="it">CARICA</span><span class="nl">UPLOAD</span>
-                    <button type="button" class="upload_mode_button active" id="modeImage" aria-pressed="true"><span class="en">IMAGE</span><span class="it">FOTO</span><span class="nl">FOTO</span></button> 
-                    <button type="button" class="upload_mode_button" id="modeText" aria-pressed="false"><span class="en">TEXT</span><span class="it">TESTO</span><span class="nl">TEKST</span></button> 
+                    <button type="button" class="upload_mode_button active" id="image_mode_button" aria-pressed="true">
+                        <span class="en">IMAGE</span>
+                        <span class="it">FOTO</span>
+                        <span class="nl">FOTO</span>
+                    </button> 
+                    <button type="button" class="upload_mode_button" id="text_mode_button" aria-pressed="false">
+                        <span class="en">TEXT</span>
+                        <span class="it">TESTO</span>
+                        <span class="nl">TEKST</span>
+                    </button> 
                 </h2>
-                <div id="textPane" hidden>
-                    <textarea id="textInput" rows="3" placeholder="write something..."></textarea>
-                    <select id="fontSelect" name="font" autocomplete="off">
+                <div id="text_upload" hidden>
+                    <textarea id="text_input" rows="3" placeholder="write something..."></textarea>
+                    <select id="font_select" name="font" autocomplete="off">
                         <option value="times" selected>Times New Roman</option>
                         <option value="sans">Arial</option>
                         <option value="cursive">Cursive</option>
                         <option value="monospace">Monospace</option>
                     </select>
                 </div>
-                <span id="imagePane">
-                    <input type="file" id="fileInput" accept="image/*" multiple value="">
+                <span id="image_upload">
+                    <input type="file" id="file_input" accept="image/*" multiple value="" autocomplete="off">
                 </span>
                 <!--<input type="username" id="username" placeholder="name (optional)">-->
                 <input type="password" id="pass" placeholder="password">
-                <button id="uploadBtn"><span class="en">Upload</span><span class="it">Carica</span><span class="nl">Upload</span></button>
+                <button id="upload_button">
+                    <span class="en">Upload</span>
+                    <span class="it">Carica</span>
+                    <span class="nl">Upload</span>
+                </button>
                 <p id="status"></p>
             </div>
             <div id="desktop-banner">Don't overthink it—your posts! Just share something! It's as anonymous as you'd like, anyway!</div>
@@ -41,321 +58,12 @@
         </div>
 
         <div id="lightbox" role="dialog" aria-modal="true" hidden>
-            <button type="button" id="lbClose">&times;</button>
-            <button type="button" id="lbPrev">&#8249;</button>
-            <img id="lbImg" alt="">
-            <button type="button" id="lbNext">&#8250;</button>
+            <button type="button" id="lightbox_close">&times;</button>
+            <button type="button" id="lightbox_previous">&#8249;</button>
+            <img id="lightbox_image" alt="">
+            <button type="button" id="lightbox_next">&#8250;</button>
         </div>
 
         <span class="bottom_left"><a class="plain" href="index.html">舎</a></span>
-
-
-        <script>
-            // Change this if you name the Worker something other than "gallery-upload".
-            const workerUrl = "https://earthupload.matthewbogen06.workers.dev/";
- 
-            const statusEl = document.getElementById("status");
-            const galleryEl = document.getElementById("gallery");
- 
-            // Shrinks an image in the browser before upload: caps the longest side
-            // and re-encodes as WebP. Tweak these two numbers to taste.
-            const MAX_SIDE = 2000;   // longest edge in pixels
-            const QUALITY = 0.82;    // 0-1, below ~0.7 artifacts start to show
- 
-            async function compress(file) {
-                // Animated GIFs would be flattened to one frame, so send them untouched
-                if (file.type === "image/gif") return file;
- 
-                const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-                const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
-                const canvas = new OffscreenCanvas(
-                    Math.round(bitmap.width * scale),
-                    Math.round(bitmap.height * scale)
-                );
-                canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-                bitmap.close();
- 
-                const blob = await canvas.convertToBlob({ type: "image/webp", quality: QUALITY });
- 
-                // Keep the original if compressing made it bigger (or WebP isn't supported)
-                return blob.type === "image/webp" && blob.size < file.size ? blob : file;
-            }
- 
-            const MAX_TEXT_BYTES = 1400;   // keep in sync with the Worker
- 
-            // Font keys (same keys as the <option> values and the Worker's FONTS list)
-            const FONT_STACKS = {
-                times: '"Times New Roman", Times, serif',
-                sans: 'Arial, Helvetica, sans-serif',
-                cursive: 'cursive',
-                monospace: 'monospace',
-            };
-            const fontSelect = document.getElementById("fontSelect");
- 
-            // preview the chosen font while typing
-            fontSelect.addEventListener("change", () => {
-                document.getElementById("textInput").style.fontFamily = FONT_STACKS[fontSelect.value];
-            });
- 
-            // IMAGE / TEXT buttons: choose which kind of post the form creates.
-            // Only the visible kind is sent; the other keeps its draft until you switch back.
-            let mode = "image";
-            const panes = { image: document.getElementById("imagePane"), text: document.getElementById("textPane") };
-            const modeButtons = { image: document.getElementById("modeImage"), text: document.getElementById("modeText") };
- 
-            function setMode(next) {
-                mode = next;
-                for (const m of ["image", "text"]) {
-                    panes[m].hidden = m !== next;
-                    modeButtons[m].classList.toggle("active", m === next);
-                    modeButtons[m].setAttribute("aria-pressed", m === next);
-                }
-            }
-            modeButtons.image.addEventListener("click", () => setMode("image"));
-            modeButtons.text.addEventListener("click", () => {
-                setMode("text");
-                document.getElementById("textInput").focus();
-            });
- 
-            // ---- Image pop-up (lightbox) ----------------------------------
-            let imageUrls = [];      // every image in the gallery, in display order
-            let lbIndex = -1;
-            let lbReturnFocus = null;
-            const lb = {
-                el: document.getElementById("lightbox"),
-                img: document.getElementById("lbImg"),
-                prev: document.getElementById("lbPrev"),
-                next: document.getElementById("lbNext"),
-                close: document.getElementById("lbClose"),
-            };
- 
-            function showLightbox(i) {
-                lbIndex = i;
-                lb.img.src = imageUrls[i];
-                lb.prev.style.visibility = i > 0 ? "visible" : "hidden";
-                lb.next.style.visibility = i < imageUrls.length - 1 ? "visible" : "hidden";
-                // warm the cache for the neighbours so stepping feels instant
-                for (const j of [i - 1, i + 1]) {
-                    if (imageUrls[j]) new Image().src = imageUrls[j];
-                }
-            }
- 
-            function openLightbox(i, fromEl) {
-                lbReturnFocus = fromEl;
-                lb.el.hidden = false;
-                document.body.style.overflow = "hidden";   // stop the page scrolling behind
-                showLightbox(i);
-                lb.close.focus();
-            }
- 
-            function closeLightbox() {
-                lb.el.hidden = true;
-                lb.img.removeAttribute("src");
-                document.body.style.overflow = "";
-                lbIndex = -1;
-                if (lbReturnFocus) lbReturnFocus.focus();
-            }
- 
-            function step(delta) {
-                const j = lbIndex + delta;
-                if (j >= 0 && j < imageUrls.length) showLightbox(j);
-            }
- 
-            lb.close.addEventListener("click", closeLightbox);
-            lb.prev.addEventListener("click", () => step(-1));
-            lb.next.addEventListener("click", () => step(1));
-            lb.el.addEventListener("click", (e) => {
-                if (e.target === lb.el) closeLightbox();   // click on the dark backdrop
-            });
- 
-            document.addEventListener("keydown", (e) => {
-                if (lb.el.hidden) return;
-                if (e.key === "Escape") closeLightbox();
-                else if (e.key === "ArrowLeft") step(-1);
-                else if (e.key === "ArrowRight") step(1);
-                else if (e.key === "Tab") {
-                    // keep keyboard focus inside the pop-up while it is open
-                    const stops = [lb.close, lb.prev, lb.next].filter((b) => b.style.visibility !== "hidden");
-                    const at = stops.indexOf(document.activeElement);
-                    e.preventDefault();
-                    stops[(at + (e.shiftKey ? stops.length - 1 : 1)) % stops.length].focus();
-                }
-            });
- 
-            // swipe left/right on touch screens
-            let touchX = 0, touchY = 0;
-            lb.el.addEventListener("touchstart", (e) => {
-                touchX = e.changedTouches[0].clientX;
-                touchY = e.changedTouches[0].clientY;
-            }, { passive: true });
-            lb.el.addEventListener("touchend", (e) => {
-                const dx = e.changedTouches[0].clientX - touchX;
-                const dy = e.changedTouches[0].clientY - touchY;
-                if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
-            }, { passive: true });
- 
-            function imageTile(url) {
-                const index = imageUrls.push(url) - 1;
- 
-                // Still a real link, so middle-click / ctrl-click opens the file in a new tab
-                const link = document.createElement("a");
-                link.href = url;
-                link.target = "_blank";
-                link.rel = "noopener";
-                link.addEventListener("click", (e) => {
-                    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-                    e.preventDefault();
-                    openLightbox(index, link);
-                });
- 
-                const img = document.createElement("img");
-                img.src = url;
-                img.alt = "";
-                img.loading = "lazy";
- 
-                link.appendChild(img);
-                return link;
-            }
- 
-            function textCard(text, font) {
-                const card = document.createElement("div");
-                card.className = "text_card";
-                // unknown or missing font (older posts) falls back to Times
-                card.style.fontFamily = FONT_STACKS[font] || FONT_STACKS.times;
- 
-                const body = document.createElement("div");
-                body.className = "text_body";
-                body.textContent = text;   // textContent, never innerHTML: text can't inject markup
-                card.appendChild(body);
- 
-                const toggle = () => {
-                    if (!card.classList.contains("clipped")) return;
-                    const open = card.classList.toggle("open");
-                    card.setAttribute("aria-expanded", open);
-                };
-                card.addEventListener("click", toggle);
-                card.addEventListener("keydown", (e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        toggle();
-                    }
-                });
-                return card;
-            }
- 
-            // Mark cards whose text doesn't fit, so only those fade out and expand.
-            function markClipped() {
-                for (const card of galleryEl.querySelectorAll(".text_card:not(.open)")) {
-                    const body = card.querySelector(".text_body");
-                    const clipped = body.scrollHeight > body.clientHeight + 1;
-                    card.classList.toggle("clipped", clipped);
-                    if (clipped) {
-                        card.tabIndex = 0;
-                        card.setAttribute("role", "button");
-                        card.setAttribute("aria-expanded", "false");
-                        card.title = "Click to expand";
-                    } else {
-                        card.removeAttribute("tabindex");
-                        card.removeAttribute("role");
-                        card.removeAttribute("aria-expanded");
-                        card.removeAttribute("title");
-                    }
-                }
-            }
- 
-            let resizeTimer;
-            window.addEventListener("resize", () => {
-                clearTimeout(resizeTimer);
-                resizeTimer = setTimeout(markClipped, 150);
-            });
- 
-            async function loadGallery() {
-                try {
-                    const res = await fetch(workerUrl + "images.json", { cache: "no-store" });
-                    const entries = await res.json();
- 
-                    galleryEl.replaceChildren();
-                    imageUrls = [];
-                    if (!entries.length) {
-                        galleryEl.textContent = "Nothing here yet.";
-                        return;
-                    }
- 
-                    // The manifest is oldest -> newest; show newest first.
-                    for (const entry of entries.slice().reverse()) {
-                        // Older manifests were plain lists of image URLs
-                        if (typeof entry === "string") {
-                            galleryEl.appendChild(imageTile(entry));
-                        } else if (entry.type === "text") {
-                            galleryEl.appendChild(textCard(entry.text, entry.font));
-                        } else if (entry.type === "image") {
-                            galleryEl.appendChild(imageTile(entry.url));
-                        }
-                    }
-                    markClipped();
-                } catch (err) {
-                    galleryEl.textContent = "Could not load the gallery.";
-                }
-            }
- 
-            document.getElementById("uploadBtn").addEventListener("click", async () => {
-                const fileInput = document.getElementById("fileInput");
-                const textInput = document.getElementById("textInput");
-                const files = mode === "image" ? fileInput.files : [];
-                const text = mode === "text" ? textInput.value.trim() : "";
-                const pass = document.getElementById("pass").value;
- 
-                if (mode === "image" && !files.length) {
-                    alert("Choose a file");
-                    return;
-                }
-                if (mode === "text" && !text) {
-                    alert("Write some text");
-                    return;
-                }
-                if (text && new TextEncoder().encode(text).length > MAX_TEXT_BYTES) {
-                    alert("That text is too long (limit is about " + MAX_TEXT_BYTES + " characters)");
-                    return;
-                }
-                if (!pass) {
-                    alert("Enter a password");
-                    return;
-                }
- 
-                try {
-                    const formData = new FormData();
-                    if (text) {
-                        formData.append("text", text);
-                        formData.append("font", fontSelect.value);
-                    }
-                    let n = 0;
-                    for (const file of files) {
-                        n++;
-                        statusEl.innerText = "Compressing " + n + " of " + files.length + "...";
-                        const small = await compress(file);
-                        formData.append("file", small, "image");
-                    }
-                    formData.append("password", pass);
- 
-                    statusEl.innerText = "Uploading...";
- 
-                    const response = await fetch(workerUrl, { method: "POST", body: formData });
-                    const result = await response.json();
- 
-                    if (result.success) {
-                        statusEl.innerText = "Upload successful! (" + result.count + " post" + (result.count === 1 ? "" : "s") + ")";
-                        if (mode === "image") fileInput.value = "";
-                        else textInput.value = "";
-                        loadGallery();
-                    } else {
-                        statusEl.innerText = "Upload failed: " + (result.error || "unknown error");
-                    }
-                } catch (err) {
-                    statusEl.innerText = "Upload failed";
-                }
-            });
- 
-            loadGallery();
-        </script>
     </body>
 </html>
