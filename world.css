@@ -223,8 +223,8 @@ body:has(#text_upload:not([hidden])) #gallery {
     }
 
     #upload input[type="password"] {
-        min-width: 81.1%;
-        width: 81.1%;
+        min-width: 80%;
+        width: 80%;
         display: inline;
     }
 
@@ -235,8 +235,9 @@ body:has(#text_upload:not([hidden])) #gallery {
     }
 
     #upload #upload_button {
-        padding: 0.2em 1.05em;
+        padding: 0.175em 1.05em;
         width: 18%;
+        float: right;
     }
 
     main {
