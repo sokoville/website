@@ -278,11 +278,11 @@ function renderGallery() {
         clear.type = "button";
         clear.textContent = "show all posts";
         clear.addEventListener("click", () => setFilter(""));
-        filterBar.replaceChildren("Only posts by " + filterName + " ", clear);
+        filterBar.replaceChildren("Only posts by " + filter_name + " ", clear);
     }
 
     if (!shown.length) {
-        gallery.textContent = allEntries.length ? "No posts by that name." : "Nothing here yet...";
+        gallery.textContent = all_entries.length ? "No posts by that name." : "Nothing here yet...";
         return;
     }
 
@@ -301,8 +301,8 @@ function renderGallery() {
 async function loadGallery() {
     try {
         const res = await fetch(WORKER_URL + "images.json", { cache: "no-store" });
-        allEntries = await res.json();
-        filterName = filterFromUrl();
+        all_entries = await res.json();
+        filter_name = filterFromUrl();
         renderGallery();
     } catch (err) {
         gallery.textContent = "Couldn't load the gallery.";
