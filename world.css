@@ -258,6 +258,11 @@ body:has(#text_upload:not([hidden])) #gallery {
 
     #gallery img {
         margin-right: 0;
+        
+    }
+
+    body:has(#text_upload:not([hidden])) #gallery {
+        padding-right: 0;
     }
 
     #desktop-banner {
