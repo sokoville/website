@@ -197,16 +197,15 @@
 
 
 #filter_bar {
-    margin-bottom: 0.6em;
-    padding-top: 6px;
-    padding-left: 4px;
-    height: 1.5em;
-    width: 100%;
-    background-color: lightgrey;
+    margin-top: 1em;
 }
 
 #filter_bar[hidden] {
     display: none;
+}
+
+#filter_bar:not([hidden]) + main {
+    margin-top: 0.25em;
 }
 
 .post:has(> a) > .byline {
@@ -278,7 +277,6 @@
 
 #desktop-banner {
     display: block;
-    margin-bottom: 2.25em;
 }
 
 #mobile-banner {
@@ -293,7 +291,7 @@
 
 main {
     width: 100%;
-    margin-top: 2.25em;
+    margin-top: 2.45em;
 }
 
 body:has(#text_upload:not([hidden])) #upload input[type="text"] {
@@ -358,6 +356,22 @@ body:has(#text_upload:not([hidden])) #gallery {
 
     main {
         margin-top: 0.5em;
+    }
+
+    #filter_bar {
+        text-align: center;;
+        width: 100%;
+        margin-bottom: 6px;
+        margin-top: 2px;
+        /*background-color: lightgrey;
+        margin-bottom: 0.6em;
+        padding-top: 6px;
+        padding-left: 4px;
+        height: 1.5em;*/
+    }
+
+    #status {
+        margin-top: 0;
     }
 
     .byline { 
