@@ -281,6 +281,7 @@ function renderGallery() {
         clear.textContent = "show all posts instead?";
         clear.addEventListener("click", () => setFilter(""));
         filterBar.replaceChildren("Showing only posts by ", who, ", ", clear);
+        statusP.innerText = "";
     }
 
     if (!shown.length) {
