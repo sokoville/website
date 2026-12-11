@@ -2,6 +2,7 @@ const WORKER_URL = "https://earthupload.matthewbogen06.workers.dev/";
 
 const statusP = document.getElementById("status");
 const gallery = document.getElementById("gallery");
+const filterBar = document.getElementById("filter_bar")
 const selectFont = document.getElementById("font_select");
 const nameInput = document.getElementById("name_input")
 
@@ -28,6 +29,8 @@ const FONT_OPTIONS = {
 
 let mode = "image";
 let image_urls = [];
+let all_entries = [];
+let filter_name = "";
 let lightbox_index = -1;
 let lightbox_return_focus = null;
 let webpSupported;
@@ -160,6 +163,20 @@ function imageTile(url) {
     return link;
 }
 
+function renderText(el, text) {
+    const re = /(?<!\S)#[\p{L}\p{N}_]+/gu;
+    let last = 0, m;
+    while ((m = re.exec(text)) !== null) {
+        if (m.index > last) el.append(text.slice(last, m.index));
+        const span = document.createElement("span");
+        span.className = "hashtag";
+        span.textContent = m[0];
+        el.append(span);
+        last = re.lastIndex;
+    }
+    if (last < text.length) el.append(text.slice(last));
+}
+
 function textCard(text, font) {
     const card = document.createElement("div");
     card.className = "text_card";
@@ -168,7 +185,7 @@ function textCard(text, font) {
 
     const body = document.createElement("div");
     body.className = "text_body";
-    body.textContent = text;   // textContent, never innerHTML: text can't inject markup
+    renderText(body, text);
     card.appendChild(body);
 
     const toggle = () => {
@@ -195,8 +212,15 @@ function makePost(element, name) {
     if (typeof name === "string" && name) {
         const byline = document.createElement("div");
         byline.className = "byline"
-        byline.textContent = "via " + name;
-        byline.title = name;
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "byline_name";
+        button.textContent = "via " + name;
+        byline.title = "Filter to posts by " + name;
+        button.addEventListener("click", () => setFilter(name));
+
+        byline.appendChild(button);
         post.appendChild(byline);
     }
     return post;
@@ -228,30 +252,58 @@ window.addEventListener("resize", () => {
     resizeTimer = setTimeout(markClipped, 150);
 });
 
+function filterFromUrl() {
+    const m = location.hash.match(/^#by=(.+)$/);
+    try { return m ? decodeURIComponent(m[1]) : ""; } catch (err) { return ""; }
+}
+
+function setFilter(name) {
+    filter_name = name;
+    history.replaceState(null, "", name ? "#by=" + encodeURIComponent(name) : location.pathname + location.search);
+    renderGallery();
+    window.scrollTo(0, 0);
+}
+
+function renderGallery() {
+    gallery.replaceChildren();
+    image_urls = [];
+
+    const wanted = filter_name.toLowerCase();
+    const shown = all_entries.filter((e) =>
+        !wanted || (typeof e === "object" && typeof e.name === "string" && e.name.toLowerCase() === wanted));
+
+    filterBar.hidden = !filter_name;
+    if (filter_name) {
+        const clear = document.createElement("button");
+        clear.type = "button";
+        clear.textContent = "show all posts";
+        clear.addEventListener("click", () => setFilter(""));
+        filterBar.replaceChildren("Only posts by " + filterName + " ", clear);
+    }
+
+    if (!shown.length) {
+        gallery.textContent = allEntries.length ? "No posts by that name." : "Nothing here yet...";
+        return;
+    }
+
+    for (const entry of shown.slice().reverse()) {
+        if (typeof entry === "string") {
+            gallery.appendChild(makePost(imageTile(entry)));
+        } else if (entry.type === "text") {
+            gallery.appendChild(makePost(textCard(entry.text, entry.font), entry.name));
+        } else if (entry.type === "image") {
+            gallery.appendChild(makePost(imageTile(entry.url), entry.name));
+        }
+    }
+    markClipped();
+}
+
 async function loadGallery() {
     try {
         const res = await fetch(WORKER_URL + "images.json", { cache: "no-store" });
-        const entries = await res.json();
-
-        gallery.replaceChildren();
-        image_urls = [];
-        if (!entries.length) {
-            gallery.textContent = "Nothing here yet...";
-            return;
-        }
-
-        // The manifest is oldest -> newest; show newest first.
-        for (const entry of entries.slice().reverse()) {
-            // Older manifests were plain lists of image URLs
-            if (typeof entry === "string") {
-                gallery.appendChild(makePost(imageTile(entry)));
-            } else if (entry.type === "text") {
-                gallery.appendChild(makePost(textCard(entry.text, entry.font), entry.name));
-            } else if (entry.type === "image") {
-                gallery.appendChild(makePost(imageTile(entry.url), entry.name));
-            }
-        }
-        markClipped();
+        allEntries = await res.json();
+        filterName = filterFromUrl();
+        renderGallery();
     } catch (err) {
         gallery.textContent = "Couldn't load the gallery.";
     }
