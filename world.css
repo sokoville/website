@@ -145,21 +145,23 @@
 
 .byline {
     position: absolute;
-    width: fit-content;
+    width: 100%;
     left: 0;
     right: 0;
     bottom: 0;
     margin: 0;
-    padding: 0 8px 5px;
+    padding: 0 0px 5px;
     font-size: 0.8em;
     color: dimgray;
     font-style: italic;
+    pointer-events: none;
 }
 
 .byline_name {
     display: block;
     max-width: 100%;
     padding: 0;
+    margin-left: 8px;
     border: 0;
     background: none;
     font: inherit;
@@ -363,11 +365,6 @@ body:has(#text_upload:not([hidden])) #gallery {
         width: 100%;
         margin-bottom: 6px;
         margin-top: 2px;
-        /*background-color: lightgrey;
-        margin-bottom: 0.6em;
-        padding-top: 6px;
-        padding-left: 4px;
-        height: 1.5em;*/
     }
 
     #status {
