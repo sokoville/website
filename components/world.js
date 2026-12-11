@@ -29,11 +29,6 @@ let lightbox_index = -1;
 let lightbox_return_focus = null;
 let webpSupported;
 
-const platform = navigator.userAgent.toLowerCase();
-if (platform.includes('mac')) {
-    document.documentElement.style.setProperty("--post-font-size", "0.95em")
-}
-
 // compression settings.
 const LONGEST_EDGE = 2000;
 const QUALITY = 0.82;
