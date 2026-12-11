@@ -155,9 +155,10 @@ function imageTile(url) {
     });
 
     const img = document.createElement("img");
-    img.src = url;
+    img.src = thumbUrl(url);
     img.alt = "";
     img.loading = "lazy";
+    img.addEventListener("error", () => { img.src = url; }, { once: true });
 
     link.appendChild(img);
     return link;
@@ -251,6 +252,16 @@ window.addEventListener("resize", () => {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(markClipped, 150);
 });
+
+function thumbUrl(url) {
+    try {
+        const u = new URL(url);
+        if (u.protocol !== "https:" && u.protocol !== "http:") return url;
+        return u.origin + "/cdn-cgi/image/width=600,height=600,fit=cover,quality=80,format=auto" + u.pathname;
+    } catch (err) {
+        return url;
+    }
+}
 
 function filterFromUrl() {
     const m = location.hash.match(/^#by=(.+)$/);
