@@ -19,7 +19,7 @@ const MAX_TEXT_BYTES = 1400; // keep in sync with worker.
 const FONT_OPTIONS = {
     times: '"Times New Roman", Times, serif',
     sans: 'Arial, Helvetica, sans-serif',
-    cursive: 'cursive',
+    cursive: '"Apple Chancery", cursive',
     monospace: 'monospace',
 };
 
