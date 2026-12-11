@@ -161,6 +161,7 @@
     width: 25%;
     display: inline-block;
     height: .6em;
+    margin-top: 0.6em;
 }
 
 #upload {
