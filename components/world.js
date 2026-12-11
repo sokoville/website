@@ -262,6 +262,7 @@ function setFilter(name) {
     history.replaceState(null, "", name ? "#by=" + encodeURIComponent(name) : location.pathname + location.search);
     renderGallery();
     window.scrollTo(0, 0);
+    statusP.innerText = "";
 }
 
 function renderGallery() {
