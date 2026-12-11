@@ -242,9 +242,9 @@ body:has(#text_upload:not([hidden])) #gallery {
     }
 
     #upload #upload_button {
-        padding: 0.175em 1.05em;
         width: 18%;
         float: right;
+        height: 1.9em;
     }
 
     main {
