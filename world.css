@@ -84,12 +84,13 @@
 #lbNext { right: 4px; }
 
 .text_card {
+    --post-font-size: 1em;
     box-sizing: border-box;
     height: var(--tile);
     padding: 8px;
     border: 1px solid lightgray;
     overflow: hidden;
-    font-size: 1em;
+    font-size: var(--post-font-size);
     line-height: 1.4;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
