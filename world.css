@@ -145,6 +145,7 @@
 
 .byline {
     position: absolute;
+    width: fit-content;
     left: 0;
     right: 0;
     bottom: 0;
@@ -152,8 +153,60 @@
     padding: 0 8px 5px;
     font-size: 0.8em;
     color: dimgray;
-    pointer-events: none;      /* clicks go through to the image / text card */
     font-style: italic;
+}
+
+.byline_name {
+    display: block;
+    max-width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.byline_name:hover,
+.byline_name:focus-visible {
+    text-decoration: underline;
+}
+
+#filter_bar button:hover,
+#filter_bar button:focus-visible {
+    text-decoration: underline;
+}
+
+#filter_bar button {
+    padding: 0;
+    border: 0;
+    background: none;
+    appearance: none;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    color: blue;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+
+#filter_bar {
+    margin-bottom: 0.6em;
+    padding-top: 6px;
+    padding-left: 4px;
+    height: 1.5em;
+    width: 100%;
+    background-color: lightgrey;
+}
+
+#filter_bar[hidden] {
+    display: none;
 }
 
 .post:has(> a) > .byline {

@@ -274,11 +274,13 @@ function renderGallery() {
 
     filterBar.hidden = !filter_name;
     if (filter_name) {
+        const who = document.createElement("em");
+        who.textContent = filter_name;
         const clear = document.createElement("button");
         clear.type = "button";
-        clear.textContent = "show all posts";
+        clear.textContent = "show all posts instead?";
         clear.addEventListener("click", () => setFilter(""));
-        filterBar.replaceChildren("Only posts by " + filter_name + " ", clear);
+        filterBar.replaceChildren("Showing only posts by ", who, ", ", clear);
     }
 
     if (!shown.length) {
