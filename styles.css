@@ -17,6 +17,15 @@ h2 {
     font-family: "Arimo", sans-serif;
 }
 
+a {
+    text-decoration: none;
+}
+
+a:any-link:hover,
+a:any-link:focus-visible {
+    text-decoration: underline;
+}
+
 #page_container {
 	margin: 0.25em 1.6em 0em 1.6em;
 }
@@ -51,6 +60,10 @@ h2 {
     text-decoration: wavy underline;
 }
 
+.underline {
+    text-decoration: underline;
+}
+
 .plain {
     text-decoration: none;
 }
@@ -69,8 +82,12 @@ h2 {
 
 .fake_link {
     color: blue; 
-    text-decoration: underline; 
     cursor: pointer;
+}
+
+.fake_link:hover,
+.fakelink:focus-visible {
+    text-decoration: underline;
 }
 
 .hidden {
