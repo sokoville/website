@@ -116,6 +116,10 @@ a:any-link:focus-visible {
     padding-top: 0.15rem;
 }
 
+.index_table a {
+    color: blue;
+}
+
 .view_more:not(:checked) ~ label,
 .view_more:checked ~ .hidden,
 .view_more_it:not(:checked) ~ label,
