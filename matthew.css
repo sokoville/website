@@ -3,13 +3,13 @@ body {
 }
 
 h1 {
-    font-family: "Garamond", serif;
+    font-family: 'Garamond', Times, serif;
     font-size: 2em;
     margin-bottom: 0.6rem;
 }
 
 h2 {
-    font-family: "Garamond", serif;
+    font-family: 'Garamond', Times, serif;
 }
 
 h2 small {
@@ -88,9 +88,11 @@ article {
 }
 
 #st_george img {
-    height: 90%;
+    height: 65%;
     background-image: url('images/gif/background.gif');
-    padding: 3px
+    padding: 3px;
+    margin-top: 3em;
+    margin-right: 5%;
 }
 
 #music_display {
@@ -144,6 +146,10 @@ article {
     margin-bottom: 0.5em;
 }
 
+.indent {
+    margin-left: 0.5em;
+}
+
 .ivory {
     background-color: ivory;
 }
@@ -172,6 +178,10 @@ code {
 @media only screen and (max-width: 900px) {
     h1 {
         text-align: left;
+    }
+
+    .indent {
+        margin: 0.25;
     }
 
     .column {

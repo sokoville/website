@@ -26,6 +26,16 @@ a:any-link:focus-visible {
     text-decoration: underline;
 }
 
+.fun_links a:any-link:hover,
+.fun_links a:any-link:focus-visible {
+    font-family: system-ui;
+}
+
+.fun_links .fake_link:hover,
+.fun_links .fake_link:focus-visible {
+    font-family: system-ui;
+}
+
 #page_container {
 	margin: 0.25em 1.6em 0em 1.6em;
 }
@@ -86,7 +96,7 @@ a:any-link:focus-visible {
 }
 
 .fake_link:hover,
-.fakelink:focus-visible {
+.fake_link:focus-visible {
     text-decoration: underline;
 }
 
@@ -105,7 +115,6 @@ a:any-link:focus-visible {
 .index_table {
     padding-top: 0.15rem;
 }
-
 
 .view_more:not(:checked) ~ label,
 .view_more:checked ~ .hidden,
