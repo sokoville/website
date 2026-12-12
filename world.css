@@ -130,7 +130,7 @@
 }
 
 .post.open .text_card {
-    padding-bottom: 16px;
+    padding-bottom: 20px;
 }
 
 /*.byline {
@@ -251,8 +251,8 @@
     font: inherit;
     max-width: 256px;
     min-width: 256px;
-    min-height: 81vh;
-    max-height: 81vh;
+    min-height: 80vh;
+    max-height: 80vh;
 }
 
 #upload select {
