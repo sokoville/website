@@ -31,6 +31,11 @@ a {
 	color: green;
 }
 
+a:any-link:hover,
+a:any-link:focus-visible {
+    color: darkgreen
+}
+
 footer {
 	position: absolute; 
 	bottom: 0em; 
