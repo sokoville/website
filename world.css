@@ -21,6 +21,10 @@
     100%   { opacity: 0; }
 }
 
+a {
+    color: blue
+}
+
 #gallery {
     --tile: 220px;
     display: grid;
@@ -183,6 +187,19 @@
 #filter_bar button:focus-visible {
     text-decoration: underline;
 }
+
+.bottom_left {
+    position: fixed; 
+    bottom: 0.8rem; 
+    left: 0.5rem
+}
+
+#forum_link:hover,
+#forum_link:focus-visible {
+    text-decoration: underline;
+    text-decoration-style: wavy;
+}
+
 
 #filter_bar button {
     padding: 0;
@@ -403,5 +420,13 @@ body:has(#text_upload:not([hidden])) #gallery {
 
     body:has(#textPane:not([hidden])) #gallery {
         padding-right: 0;
+    }
+
+    .bottom_left {
+        position: fixed; 
+        bottom: 0.8rem; 
+        left: 1rem;
+        font-size: 1.75em;
+        text-shadow: 0 3px 4px rgba(0, 0, 0, 0.4);
     }
 }
