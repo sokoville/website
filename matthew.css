@@ -215,6 +215,13 @@ code {
         text-align: left;
     }*/
 
+    .link_row > div:not(:last-child) {
+        margin-right: 0.5em;
+    }
+
+    .arrow {
+        display: none;
+    }
     
     #image_scroll > :first-child img,
     #image_scroll > :last-child img {
