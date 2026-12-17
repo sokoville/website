@@ -253,8 +253,12 @@ code {
     }
 
     footer {
-        height: calc(9.65em + 26px);
-        width: calc(100% - 16px); 
+        height: calc(8.55em);
+        width: calc(100%); 
         margin: 0rem;
+    }
+
+    #anythingbut {
+        display: none;
     }
 }
