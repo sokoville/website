@@ -24,16 +24,19 @@ a {
 a:any-link:hover,
 a:any-link:focus-visible {
     text-decoration: underline;
+    color: darkblue;
 }
 
 .fun_links a:any-link:hover,
 .fun_links a:any-link:focus-visible {
     font-family: system-ui;
+    text-decoration: none;
 }
 
 .fun_links .fake_link:hover,
 .fun_links .fake_link:focus-visible {
     font-family: system-ui;
+    text-decoration: none;
 }
 
 #page_container {
@@ -98,6 +101,7 @@ a:any-link:focus-visible {
 .fake_link:hover,
 .fake_link:focus-visible {
     text-decoration: underline;
+    color: darkblue;
 }
 
 .hidden {
