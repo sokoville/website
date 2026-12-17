@@ -424,7 +424,7 @@ body:has(#text_upload:not([hidden])) #gallery {
 
     .bottom_left {
         position: fixed; 
-        bottom: 0.8rem; 
+        bottom: 0.5rem; 
         left: 1rem;
         font-size: 1.75em;
         text-shadow: 0 3px 4px rgba(0, 0, 0, 0.4);

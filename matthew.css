@@ -11,10 +11,12 @@ h1 {
     font-family: 'Garamond', Times, serif;
     font-size: 2em;
     margin-bottom: 0.6rem;
+    font-weight: 600;
 }
 
 h2 {
     font-family: 'Garamond', Times, serif;
+    font-weight: 620;
 }
 
 h2 small {
@@ -58,7 +60,7 @@ article {
 #undertitle {
     font-family: "Arimo", sans-serif;
     font-weight: 800;
-    margin-left: 0.5rem;
+    margin: 0 0.5rem 1em;
 }
 
 #undertitle #admission_of_guilt {
@@ -123,6 +125,20 @@ article {
     margin: 0.5rem 0rem 0.5rem 2rem;
 }
 
+#image_scroll {
+    align-items: center;
+}
+
+#image_scroll > :first-child img,
+#image_scroll > :last-child img {
+    width: 230px;
+}
+
+#image_scroll img {
+    width: 280px
+}
+
+
 .main_link {
     margin-left: 0.3em; 
     font-weight: 600; 
@@ -165,6 +181,15 @@ article {
 	border-style: ridge;
 }
 
+.link_row {
+    display: flex; 
+    justify-content: center;
+}
+
+.link_row > div:not(:last-child) {
+    margin-right: 1.5em;
+}
+
 .column {
     width: calc(680px);
     margin-left: calc(((100vw - (680px)) / 2) - (2.1rem + 8px))
@@ -180,13 +205,24 @@ code {
     background-color: gainsboro;
 }
 
-@media only screen and (max-width: 900px) {
-    h1 {
+@media only screen and (max-width: 640px) {
+    /*h1 {
         text-align: left;
+    }*/
+
+    
+    #image_scroll > :first-child img,
+    #image_scroll > :last-child img {
+        display: none;
     }
 
-    .indent {
-        margin: 0.25;
+    #image_scroll img {
+        width: 320px;
+    }
+
+    #undertitle {
+        margin: 0 0 1em;
+        font-size: 0.85em;
     }
 
     .column {
